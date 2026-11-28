@@ -54,7 +54,7 @@ def register_doctor(session: SessionDep, doctor_input: DoctorCreate, response: R
         set_refresh_cookie(response, refresh_token)
 
         return {
-            'token': create_access_token({'sub': doctor_input.email}),
+            'token': create_access_token({'sub': str(doctor.id), 'role': 'doctor'}),
             'token_type': 'bearer',
             'role': 'doctor',
         }

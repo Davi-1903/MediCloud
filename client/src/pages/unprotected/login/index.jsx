@@ -6,6 +6,7 @@ import { POST } from '../../../api/user';
 import ProtectedRoute from '../../../components/protectedRoute';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../../../components/footer';
+import { HOME_BY_ROLE } from '../../../utils/roles';
 
 export default function Login() {
     const { login } = useAuthenticated();
@@ -19,8 +20,10 @@ export default function Login() {
         try {
             const data = await POST('/api/auth/login', { email, password });
             if (data.status !== 200) throw new Error(data.detail);
-            login(data.token);
-            navigate('/appoitments');
+            const home = HOME_BY_ROLE[data.role];
+            if (!home) throw new Error('Perfil de usuário inválido');
+            login(data);
+            navigate(home);
         } catch (err) {
             alert(err.message);
         }

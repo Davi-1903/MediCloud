@@ -6,6 +6,7 @@ import { POST } from '../../../api/user';
 import ProtectedRoute from '../../../components/protectedRoute';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../../../components/footer';
+import { HOME_BY_ROLE } from '../../../utils/roles';
 
 export default function Register() {
     const { login } = useAuthenticated();
@@ -20,8 +21,10 @@ export default function Register() {
         try {
             const data = await POST('/api/auth/register', { name, email, password });
             if (data.status !== 201) throw new Error(data.detail);
-            login(data.token);
-            navigate('/appoitments');
+            const home = HOME_BY_ROLE[data.role];
+            if (!home) throw new Error('Perfil de usuário inválido');
+            login(data);
+            navigate(home);
         } catch (err) {
             alert(err.message);
         }
