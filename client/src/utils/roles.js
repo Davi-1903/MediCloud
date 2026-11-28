@@ -11,6 +11,10 @@ export const NAV_BY_ROLE = {
     doctor: [
         { label: 'Home', to: '/home/doctor' },
         { label: 'Horários', to: '/schedule/doctor' },
+        { label: 'Prontuários', to: '/prontuario' },
     ],
-    patient: [{ label: 'Agendamento', to: '/appointments' }],
+    patient: [
+        { label: 'Agendamento', to: '/appointments' },
+        { label: 'Prontuário', to: '/prontuario' },
+    ],
 };
