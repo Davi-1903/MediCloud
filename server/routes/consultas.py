@@ -25,7 +25,7 @@ def get_consultas(session: SessionDep, user: Annotated[User, Depends(get_current
 
 @router.post('', response_model=ConsultaRead)
 def create_consulta(
-    session: SessionDep, user: Annotated[User, Depends(get_current_user)], new_consulta: ConsultaCreate
+    session: SessionDep, new_consulta: ConsultaCreate, user: Annotated[User, Depends(get_current_user)]
 ):
     try:
         consulta = Consulta(
@@ -52,6 +52,9 @@ def update_consulta(
     consulta = session.scalar(select(Consulta).where(Consulta.id == id).where(Consulta.medico_id == doctor.id))
     if consulta is None:
         raise HTTPException(status_code=404, detail='Consulta não encontrada')
+
+    if new_consulta.data is None or new_consulta.hora is None:
+        raise HTTPException(status_code=400, detail='Informações não enviadas')
 
     try:
         consulta.data = new_consulta.data

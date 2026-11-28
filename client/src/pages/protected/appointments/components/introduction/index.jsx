@@ -1,4 +1,4 @@
-export default function Introduction() {
+export default function Introduction({ setNewAppoitment }) {
     return (
         <section className='mb-4 flex items-center justify-between rounded-3xl bg-white p-9 shadow-lg shadow-color2/15'>
             <div>
@@ -7,7 +7,12 @@ export default function Introduction() {
                     Selecione um médico, data e horário para a sua consulta
                 </h2>
             </div>
-            <button className='rounded-xl bg-color1 px-4 py-3 text-xl text-white'>Agendar consulta</button>
+            <button
+                className='cursor-pointer rounded-xl bg-color4 px-4 py-3 text-xl text-white transition-all duration-200 hover:shadow-lg hover:shadow-color1/25'
+                onClick={() => setNewAppoitment(true)}
+            >
+                Agendar consulta
+            </button>
         </section>
     );
 }

@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react';
+import { GET } from '../../../../../api/user';
+import clsx from 'clsx';
+
+export default function AppoitmentForm({ setNewAppoitment }) {
+    const [isClose, setClose] = useState(false);
+    const [doctorsList, setDoctorsList] = useState(null);
+    const formRef = useRef(null);
+    const HORAS = Array.from({ length: 25 }, (_, i) => {
+        const h = 7 + Math.floor(i / 2);
+        return `${String(h).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+    });
+
+    function handleAnimationEnd() {
+        if (isClose) setNewAppoitment(false);
+    }
+
+    useEffect(() => {
+        async function fetchDoctors() {
+            try {
+                const data = await GET('/api/doctors');
+                if (data.status !== 200) throw new Error(data.detail);
+                setDoctorsList(data);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function handleClick(event) {
+            if (!formRef.current?.contains(event.target)) setClose(true);
+        }
+
+        function handleKey(event) {
+            if (event.key === 'Escape') setClose(true);
+        }
+
+        fetchDoctors();
+        document.addEventListener('mousedown', handleClick);
+        document.addEventListener('keydown', handleKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('keydown', handleKey);
+        };
+    }, []);
+
+    return (
+        <div
+            className={clsx(
+                'fixed inset-0 z-3 grid place-items-center bg-gray-800/20 backdrop-blur-sm',
+                isClose ? 'animate-fade-out' : 'animate-fade-in',
+            )}
+            onAnimationEnd={handleAnimationEnd}
+        >
+            <form
+                ref={formRef}
+                className='flex w-xl flex-col gap-6 rounded-xl bg-white px-6 py-8 shadow-lg'
+            >
+                <h1 className='text-4xl font-semibold'>Nova consulta</h1>
+                <div>
+                    <label
+                        htmlFor='doctor'
+                        className='block text-lg'
+                    >
+                        Escolha um médico
+                    </label>
+                    <select
+                        id='doctor'
+                        className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                    >
+                        <option value=''>Escolha um médico</option>
+                        {doctorsList?.map(item => (
+                            <option
+                                key={item.id}
+                                value={item.id}
+                            >
+                                {item.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label
+                        htmlFor='day'
+                        className='block text-lg'
+                    >
+                        Dia da semana
+                    </label>
+                    <select
+                        id='day'
+                        className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                    >
+                        <option value=''>Escolha um dia da semana</option>
+                        <option value='domingo'>Domingo</option>
+                        <option value='segunda'>Segunda-feira</option>
+                        <option value='terça'>Terça-feira</option>
+                        <option value='quarta'>Quarta-feira</option>
+                        <option value='quinta'>Quinta-feira</option>
+                        <option value='sexta'>Sexta-feira</option>
+                        <option value='sábado'>Sábado</option>
+                    </select>
+                </div>
+                <div>
+                    <label
+                        htmlFor='time'
+                        className='block text-lg'
+                    >
+                        Horários
+                    </label>
+                    <select
+                        id='time'
+                        className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                    >
+                        <option value=''>Escolha um horário</option>
+                        {HORAS.map((item, idx) => (
+                            <option
+                                key={idx}
+                                value={item}
+                            >
+                                {item}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <button className='h-12 cursor-pointer rounded-md bg-color4 text-lg font-medium text-white transition-all duration-200 hover:shadow-lg hover:shadow-color4/25'>
+                    Agendar consulta
+                </button>
+            </form>
+        </div>
+    );
+}

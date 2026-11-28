@@ -25,6 +25,7 @@ export default function Consultas({ patientId }) {
             ignore = true;
         };
     }, [patientId]);
+
     return (
         <div className='flex h-full w-full flex-col gap-5 px-5 py-10 md:gap-5 md:px-15'>
             {consultas === null ? (

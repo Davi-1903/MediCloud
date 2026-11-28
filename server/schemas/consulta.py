@@ -12,6 +12,7 @@ class ConsultaBase(BaseModel):
     medico_id: int
     prontuario_id: int
     agenda_id: int
+    prescricao_id: int
     data: date | None = None
     hora: time | None = None
     temperatura: float | None = None
@@ -26,7 +27,8 @@ class ConsultaCreate(ConsultaBase):
 
 
 class ConsultaRead(ConsultaBase):
-    model_config = ConfigDict(from_attributes=True)
     id: int
     doctor: DoctorRead
     agenda: AgendaRead
+
+    model_config = ConfigDict(from_attributes=True)

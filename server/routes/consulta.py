@@ -26,6 +26,7 @@ def get_consultas(session: SessionDep, patient_id: int, doctor: Annotated[Doctor
 
     return consultas
 
+
 @router.get('/', response_model=list[ConsultaRead])
 def get_consultas_me(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
     consultas = session.scalars(select(Consulta).where(Consulta.patient_id == user.id)).all()

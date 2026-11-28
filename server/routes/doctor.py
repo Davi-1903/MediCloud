@@ -1,13 +1,17 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from database import get_session
 from models.doctor import Doctor, Status
+from models.user import User
 from routes.auth import Token, ph, set_refresh_cookie
+from routes.user import get_current_user
 from schemas.doctor import DoctorCreate, DoctorRead
 from utils import create_access_token, create_refresh_token, decode_access_token
 
@@ -29,6 +33,11 @@ def get_current_doctor(session: SessionDep, token: Annotated[str, Depends(oauth2
     if doctor.status != Status.ACTIVE:
         raise HTTPException(status_code=403, detail='Médico não aprovado pelo administrador')
     return doctor
+
+
+@router.get('', response_model=Sequence[DoctorRead])
+def get_doctors(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
+    return session.scalars(select(Doctor).where(Doctor.status == Status.ACTIVE)).all()
 
 
 @router.get('/user', response_model=DoctorRead)
