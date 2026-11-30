@@ -29,7 +29,7 @@ class Consulta(Base):
     patient_id: Mapped[int] = mapped_column(ForeignKey('patients.id'))
     medico_id: Mapped[int] = mapped_column(ForeignKey('doctors.id'))
     prontuario_id: Mapped[int] = mapped_column(ForeignKey('prontuarios.id'))
-    agenda_id: Mapped[int] = mapped_column(ForeignKey('agendas.id'))
+    agenda_id: Mapped[int | None] = mapped_column(ForeignKey('agendas.id'), nullable=True)
     data: Mapped[date] = mapped_column(Date, nullable=True)
     hora: Mapped[time] = mapped_column(Time, nullable=True)
     temperatura: Mapped[float] = mapped_column(Float, nullable=True)

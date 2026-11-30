@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { GET } from '../../../../../api/user';
+import { useAuthenticated } from '../../../../../context/authContext';
+import { GET, POST } from '../../../../../api/user';
 import clsx from 'clsx';
 
 export default function AppoitmentForm({ setNewAppoitment }) {
     const [isClose, setClose] = useState(false);
     const [doctorsList, setDoctorsList] = useState(null);
+    const [selectedDoctor, setSelectedDoctor] = useState('');
+    const [selectedDay, setSelectedDay] = useState('');
+    const [selectedTime, setSelectedTime] = useState('');
+    const { user } = useAuthenticated();
     const formRef = useRef(null);
     const HORAS = Array.from({ length: 25 }, (_, i) => {
         const h = 7 + Math.floor(i / 2);
@@ -13,6 +18,21 @@ export default function AppoitmentForm({ setNewAppoitment }) {
 
     function handleAnimationEnd() {
         if (isClose) setNewAppoitment(false);
+    }
+
+    async function handleSubmit(e) {
+        e.preventDefault();
+
+        try {
+            const data = await POST('/api/appoitments', {
+                patient_id: user?.id,
+                medico_id: selectedDoctor,
+            });
+            if (data.status !== 201) throw new Error(data.detail);
+            setClose(true);
+        } catch (err) {
+            alert(err.message);
+        }
     }
 
     useEffect(() => {
@@ -53,6 +73,7 @@ export default function AppoitmentForm({ setNewAppoitment }) {
         >
             <form
                 ref={formRef}
+                onSubmit={handleSubmit}
                 className='flex w-xl flex-col gap-6 rounded-xl bg-white px-6 py-8 shadow-lg'
             >
                 <h1 className='text-4xl font-semibold'>Nova consulta</h1>
@@ -66,6 +87,9 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                     <select
                         id='doctor'
                         className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                        value={selectedDoctor}
+                        onChange={e => setSelectedDoctor(e.target.value)}
+                        required
                     >
                         <option value=''>Escolha um médico</option>
                         {doctorsList?.map(item => (
@@ -88,6 +112,9 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                     <select
                         id='day'
                         className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                        value={selectedDay}
+                        onChange={e => setSelectedDay(e.target.value)}
+                        required
                     >
                         <option value=''>Escolha um dia da semana</option>
                         <option value='domingo'>Domingo</option>
@@ -109,6 +136,9 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                     <select
                         id='time'
                         className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
+                        value={selectedTime}
+                        onChange={e => setSelectedTime(e.target.value)}
+                        required
                     >
                         <option value=''>Escolha um horário</option>
                         {HORAS.map((item, idx) => (

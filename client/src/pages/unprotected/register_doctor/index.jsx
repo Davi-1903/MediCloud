@@ -48,7 +48,7 @@ export default function RegisterDoctor() {
             if (data.status !== 201) throw new Error(data.detail);
             const home = HOME_BY_ROLE[data.role];
             if (!home) throw new Error('Perfil de usuário inválido');
-            login(data);
+            await login(data);
             navigate(home);
         } catch (err) {
             alert(err.message);

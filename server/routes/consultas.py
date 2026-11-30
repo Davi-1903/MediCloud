@@ -8,32 +8,35 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from models.consulta import Consulta
+from models.prontuario import Prontuario
 from models.user import User
 from routes.doctor import get_current_doctor
 from routes.user import get_current_user
 from schemas.consulta import ConsultaCreate, ConsultaRead
 
 
-router = APIRouter(prefix='/doctor/appoitments', tags=['Consultas'])
+router = APIRouter(prefix='/appoitments', tags=['Consultas'])
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get('', response_model=Sequence[ConsultaRead])
 def get_consultas(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
-    return session.scalars(select(Consulta).where(Consulta.medico_id == user.id).order_by(Consulta.hora)).all()
+    return session.scalars(select(Consulta).where(Consulta.patient_id == user.id).order_by(Consulta.hora)).all()
 
 
-@router.post('', response_model=ConsultaRead)
+@router.post('', response_model=ConsultaRead, status_code=201)
 def create_consulta(
     session: SessionDep, new_consulta: ConsultaCreate, user: Annotated[User, Depends(get_current_user)]
 ):
+    prontuario = session.scalar(select(Prontuario).where(Prontuario.patient_id == user.id))
+    if prontuario is None:
+        raise HTTPException(status_code=404, detail='Prontuário do paciente não encontrado')
+
     try:
         consulta = Consulta(
             patient_id=new_consulta.patient_id,
             medico_id=new_consulta.medico_id,
-            prontuario_id=new_consulta.prontuario_id,
-            agenda_id=new_consulta.agenda_id,
-            prescricao_id=new_consulta.prescricao_id,
+            prontuario_id=prontuario.id,
         )
         session.add(consulta)
         session.commit()

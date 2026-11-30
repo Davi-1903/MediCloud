@@ -6,7 +6,7 @@ export default function AppointmentsList() {
     const [appoitments, setAppoitments] = useState(null);
 
     useEffect(() => {
-        GET('/api/doctor/appoitments')
+        GET('/api/appoitments')
             .then(data => {
                 if (data.status !== 200) throw new Error(data.detail);
                 setAppoitments(data);
