@@ -37,6 +37,7 @@ Para a clínica, o sistema oferece **gestão de agendas, prontuários eletrônic
     SECRET_KEY=<CHAVE-SECRETA>
     ALGORITHM=HS256
     TOKEN_EXPIRE_MINUTES=30
+    PASSWORD_ADMIN=<SENHA-ADMIN>
 
     # ================< Banco de Dados >================
     DATABASE_URI=<URL-PARA-O-BANCO-DE-DADOS>
