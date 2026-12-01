@@ -23,12 +23,19 @@ export default function AppoitmentForm({ setNewAppoitment }) {
     async function handleSubmit(e) {
         e.preventDefault();
 
+        if (selectedDoctor === '' || selectedDay === '' || selectedTime === '') {
+            alert('As informações não foram preenchidas');
+            return;
+        }
+
         try {
             const data = await POST('/api/appoitments', {
                 patient_id: user?.id,
                 medico_id: selectedDoctor,
+                dia: selectedDay,
+                hora: selectedTime,
             });
-            if (data.status !== 201) throw new Error(data.detail);
+            if (data.status !== 200) throw new Error(data.detail);
             setClose(true);
         } catch (err) {
             alert(err.message);

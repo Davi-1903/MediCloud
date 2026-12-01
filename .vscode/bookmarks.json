@@ -54,22 +54,22 @@
 			"path": "server/routes/consultas.py",
 			"bookmarks": [
 				{
-					"line": 16,
+					"line": 17,
 					"column": 0,
 					"label": "Rapaz... deve estar meio errado. Mas ok"
 				},
 				{
-					"line": 23,
+					"line": 24,
 					"column": 0,
 					"label": "Alterei a permissão, verificar se não vai dar BO lá na frente..."
 				},
 				{
-					"line": 33,
+					"line": 38,
 					"column": 0,
 					"label": "Buscar agenda do médico e verificar os horários, se estão no intervalo correto"
 				},
 				{
-					"line": 35,
+					"line": 40,
 					"column": 0,
 					"label": "Não guarda informações de agenda e hora ainda..."
 				}
@@ -94,34 +94,14 @@
 					"label": "Verificar se as informações foram realmente preenchidas"
 				},
 				{
-					"line": 33,
+					"line": 37,
 					"column": 0,
-					"label": "Criar mensgens personalizadas no estilo do EduIA"
-				}
-			]
-		},
-		{
-			"path": "server/schemas/consulta.py",
-			"bookmarks": [
-				{
-					"line": 10,
-					"column": 0,
-					"label": "Futuramente não será null"
+					"label": "Está criando, mas não está mostrando..."
 				},
 				{
-					"line": 27,
+					"line": 40,
 					"column": 0,
-					"label": "Não será mais necessário, o prontuário é obtido durante a criação da consulta"
-				}
-			]
-		},
-		{
-			"path": "server/models/consulta.py",
-			"bookmarks": [
-				{
-					"line": 31,
-					"column": 0,
-					"label": "Após adicionar a busca da agenda durante a criação (na rota), remove o nullable=True"
+					"label": "Criar mensgens personalizadas no estilo do EduIA"
 				}
 			]
 		}

@@ -32,6 +32,9 @@ def get_current_doctor(session: SessionDep, token: Annotated[str, Depends(oauth2
         raise HTTPException(status_code=401, detail='Médico não encontrado')
     if doctor.status != Status.ACTIVE:
         raise HTTPException(status_code=403, detail='Médico não aprovado pelo administrador')
+    if doctor.agenda is None:
+        raise HTTPException(status_code=400, detail='Médico não tem agenda disponível')
+
     return doctor
 
 
