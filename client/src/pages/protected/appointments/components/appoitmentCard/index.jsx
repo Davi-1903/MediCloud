@@ -1,7 +1,17 @@
 import { IconCalendarWeek, IconClock, IconTrash, IconUserCircle } from '@tabler/icons-react';
 import clsx from 'clsx';
 
-export default function AppoitmentCard({ data, agenda, status }) {
+const WEEKDAY = [
+    { value: 'domingo', label: 'Domingo' },
+    { value: 'segunda', label: 'Segunda-feira' },
+    { value: 'terça', label: 'Terça-feira' },
+    { value: 'quarta', label: 'Quarta-feira' },
+    { value: 'quinta', label: 'Quinta-feira' },
+    { value: 'sexta', label: 'Sexta-feira' },
+    { value: 'sábado', label: 'Sábado' },
+];
+
+export default function AppoitmentCard({ data, hora, agenda, status }) {
     function getColor(status) {
         const colors = {
             confirmado: 'text-[#3F9142] bg-[#3F9142]/25',
@@ -11,23 +21,27 @@ export default function AppoitmentCard({ data, agenda, status }) {
         return colors[status];
     }
 
-    function formatarHora(created_at) {
-        const [horas, minutos, _] = created_at.replace('Z', '').split(':');
+    function formatarHora(horario) {
+        const [horas, minutos] = horario.replace('Z', '').split(':');
         return `${horas}:${minutos}`;
     }
 
     function formatarData(created_at) {
-        const data = new Date(created_at);
-        if (!created_at || Number.isNaN(data.getTime())) return '--/--/----';
+        if (!created_at) return '--/--/----';
+        const [year, month, day] = created_at.split('-').map(Number);
+        const data = new Date(year, month - 1, day);
+        if (Number.isNaN(data.getTime())) return '--/--/----';
 
-        const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const formatador = new Intl.DateTimeFormat('pt-BR', {
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
-            timeZone: userTimeZone,
         });
         return formatador.format(data);
+    }
+
+    function formatarDiaSemana(date) {
+        return WEEKDAY.find(item => item.value === date)?.label || '';
     }
 
     return (
@@ -39,7 +53,7 @@ export default function AppoitmentCard({ data, agenda, status }) {
                 />
             </div>
             <div className='md:min-w-32'>
-                <h2 className='mb-2 text-xl font-semibold'>{agenda.date[0].toUpperCase() + agenda.date.slice(1)}</h2>
+                <h2 className='mb-2 text-xl font-semibold'>{formatarDiaSemana(agenda.date)}</h2>
                 <span className='font-semibold text-black/60'>{formatarData(data)}</span>
             </div>
             <div>
@@ -48,9 +62,7 @@ export default function AppoitmentCard({ data, agenda, status }) {
                         size={24}
                         className='stroke-color1'
                     />
-                    <span className='font-medium'>
-                        {formatarHora(agenda.start_time)}-{formatarHora(agenda.end_time)}
-                    </span>
+                    <span className='font-medium'>{formatarHora(hora || agenda.start_time)}</span>
                 </div>
                 <div className='flex gap-2'>
                     <IconUserCircle

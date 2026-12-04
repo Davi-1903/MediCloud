@@ -1,8 +1,8 @@
 import enum
-from datetime import time
+from datetime import date, time
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, Float, ForeignKey, Text, Time
+from sqlalchemy import Date, Enum, Float, ForeignKey, Text, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -32,6 +32,7 @@ class Consulta(Base):
     prontuario_id: Mapped[int] = mapped_column(ForeignKey('prontuarios.id'))
     agenda_id: Mapped[int] = mapped_column(ForeignKey('agendas.id'))
     dia: Mapped[Days] = mapped_column(Enum(Days), nullable=True)
+    data: Mapped[date | None] = mapped_column(Date, nullable=True)
     hora: Mapped[time] = mapped_column(Time, nullable=True)
     temperatura: Mapped[float] = mapped_column(Float, nullable=True)
     pressao: Mapped[float] = mapped_column(Float, nullable=True)

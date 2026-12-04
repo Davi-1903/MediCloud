@@ -1,41 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAuthenticated } from '../../../../../context/authContext';
 import { GET, POST } from '../../../../../api/user';
 import clsx from 'clsx';
 
-const DAYS_OF_WEEK = [
-    { value: 'domingo', label: 'Domingo' },
-    { value: 'segunda', label: 'Segunda-feira' },
-    { value: 'terça', label: 'Terça-feira' },
-    { value: 'quarta', label: 'Quarta-feira' },
-    { value: 'quinta', label: 'Quinta-feira' },
-    { value: 'sexta', label: 'Sexta-feira' },
-    { value: 'sábado', label: 'Sábado' },
-];
+const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const WEEKDAY_LABELS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
 const CONSULTATION_TYPES = [
     { value: 'online', label: 'Online' },
     { value: 'presencial', label: 'Presencial' },
 ];
 
-function getMinutes(time) {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
+function getWeekday(date) {
+    if (!date) return null;
+    const [year, month, day] = date.split('-').map(Number);
+    return WEEKDAYS[new Date(year, month - 1, day).getDay()];
 }
 
-function getTimeSlots(agendas) {
-    const slots = new Set();
-
-    agendas.forEach(({ start_time, end_time }) => {
-        const end = getMinutes(end_time);
-        for (let minutes = getMinutes(start_time); minutes < end; minutes += 30) {
-            const hours = Math.floor(minutes / 60);
-            const remainder = minutes % 60;
-            slots.add(`${String(hours).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`);
-        }
-    });
-
-    return [...slots].sort();
+function getTodayDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
 }
 
 export default function AppoitmentForm({ setNewAppoitment }) {
@@ -43,24 +29,25 @@ export default function AppoitmentForm({ setNewAppoitment }) {
     const [doctorsList, setDoctorsList] = useState(null);
     const [selectedDoctor, setSelectedDoctor] = useState('');
     const [selectedType, setSelectedType] = useState('');
-    const [selectedDay, setSelectedDay] = useState('');
+    const [selectedDate, setSelectedDate] = useState('');
     const [selectedTime, setSelectedTime] = useState('');
-    const { user } = useAuthenticated();
+    const [availableTimes, setAvailableTimes] = useState([]);
+    const [availabilityRequestKey, setAvailabilityRequestKey] = useState(null);
     const formRef = useRef(null);
     const selectedDoctorData = doctorsList?.find(doctor => String(doctor.id) === selectedDoctor);
     const doctorAgenda = Array.isArray(selectedDoctorData?.agenda) ? selectedDoctorData.agenda : [];
     const availableTypes = CONSULTATION_TYPES.filter(({ value }) => doctorAgenda.some(agenda => agenda.type === value));
     const typeAgenda = doctorAgenda.filter(agenda => agenda.type === selectedType);
-    const availableDays = DAYS_OF_WEEK.filter(({ value }) => typeAgenda.some(agenda => agenda.date === value));
-    const dayAgenda = typeAgenda.filter(agenda => agenda.date === selectedDay);
-    const availableTimes = getTimeSlots(dayAgenda);
-    const selectedAgenda = selectedTime
-        ? dayAgenda.find(
-              agenda =>
-                  getMinutes(selectedTime) >= getMinutes(agenda.start_time) &&
-                  getMinutes(selectedTime) < getMinutes(agenda.end_time),
-          )
-        : undefined;
+    const availableWeekdays = WEEKDAYS.filter(day => typeAgenda.some(agenda => agenda.date === day));
+    const selectedWeekday = getWeekday(selectedDate);
+    const dayAgenda = typeAgenda.filter(agenda => agenda.date === selectedWeekday);
+    const isDateAvailable = dayAgenda.length > 0;
+    const availabilityKey =
+        selectedDoctor && selectedType && selectedDate && isDateAvailable
+            ? `${selectedDoctor}:${selectedType}:${selectedDate}`
+            : '';
+    const isLoadingTimes = Boolean(availabilityKey && availabilityRequestKey !== availabilityKey);
+    const selectedAgenda = availableTimes.find(slot => slot.hora.slice(0, 5) === selectedTime);
 
     function handleAnimationEnd() {
         if (isClose) setNewAppoitment(false);
@@ -69,18 +56,17 @@ export default function AppoitmentForm({ setNewAppoitment }) {
     async function handleSubmit(e) {
         e.preventDefault();
 
-        if (selectedDoctor === '' || selectedType === '' || selectedDay === '' || !selectedAgenda) {
+        if (selectedDoctor === '' || selectedType === '' || selectedDate === '' || !selectedAgenda) {
             alert('As informações não foram preenchidas');
             return;
         }
 
         try {
             const data = await POST('/api/appoitments', {
-                patient_id: user?.id,
                 medico_id: selectedDoctor,
-                dia: selectedDay,
+                data: selectedDate,
                 hora: selectedTime,
-                agenda_id: selectedAgenda.id,
+                agenda_id: selectedAgenda.agenda_id,
             });
             if (data.status !== 200) throw new Error(data.detail);
             setClose(true);
@@ -117,6 +103,40 @@ export default function AppoitmentForm({ setNewAppoitment }) {
         };
     }, []);
 
+    useEffect(() => {
+        if (!selectedDoctor || !selectedType || !selectedDate || !isDateAvailable) {
+            return;
+        }
+
+        let isActive = true;
+        async function fetchAvailableTimes() {
+            try {
+                const params = new URLSearchParams({
+                    doctor_id: selectedDoctor,
+                    data: selectedDate,
+                    type: selectedType,
+                });
+                const data = await GET(`/api/appoitments/availability?${params}`);
+                if (data.status !== 200) throw new Error(data.detail);
+                if (isActive) {
+                    setAvailableTimes(data);
+                    setAvailabilityRequestKey(availabilityKey);
+                }
+            } catch (err) {
+                if (isActive) {
+                    setAvailableTimes([]);
+                    setAvailabilityRequestKey(availabilityKey);
+                    alert(err.message);
+                }
+            }
+        }
+
+        fetchAvailableTimes();
+        return () => {
+            isActive = false;
+        };
+    }, [selectedDoctor, selectedType, selectedDate, isDateAvailable, availabilityKey]);
+
     return (
         <div
             className={clsx(
@@ -145,8 +165,10 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                         onChange={e => {
                             setSelectedDoctor(e.target.value);
                             setSelectedType('');
-                            setSelectedDay('');
+                            setSelectedDate('');
                             setSelectedTime('');
+                            setAvailableTimes([]);
+                            setAvailabilityRequestKey(null);
                         }}
                         required
                     >
@@ -177,8 +199,10 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                             value={selectedType}
                             onChange={e => {
                                 setSelectedType(e.target.value);
-                                setSelectedDay('');
+                                setSelectedDate('');
                                 setSelectedTime('');
+                                setAvailableTimes([]);
+                                setAvailabilityRequestKey(null);
                             }}
                             className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
                             required
@@ -199,35 +223,41 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                 {selectedType && (
                     <div>
                         <label
-                            htmlFor='day'
+                            htmlFor='date'
                             className='block text-lg'
                         >
-                            Dia da semana
+                            Data da consulta
                         </label>
-                        <select
-                            id='day'
+                        <input
+                            id='date'
+                            type='date'
+                            min={getTodayDate()}
                             className='h-12 w-full rounded-md bg-gray-50 px-4 outline-none'
-                            value={selectedDay}
+                            value={selectedDate}
                             onChange={e => {
-                                setSelectedDay(e.target.value);
+                                setSelectedDate(e.target.value);
                                 setSelectedTime('');
+                                setAvailableTimes([]);
+                                setAvailabilityRequestKey(null);
                             }}
                             required
-                            disabled={availableDays.length === 0}
-                        >
-                            <option value=''>Escolha um dia da semana</option>
-                            {availableDays.map(({ value, label }) => (
-                                <option
-                                    key={value}
-                                    value={value}
-                                >
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
+                        />
+                        {availableWeekdays.length > 0 && (
+                            <p className='mt-2 text-sm text-gray-500'>
+                                Dias de atendimento:{' '}
+                                {availableWeekdays
+                                    .map(day => WEEKDAY_LABELS[WEEKDAYS.indexOf(day)])
+                                    .join(', ')}
+                            </p>
+                        )}
+                        {selectedDate && !isDateAvailable && (
+                            <p className='mt-2 text-sm text-gray-500'>
+                                Este médico não atende neste dia da semana. Escolha outra data.
+                            </p>
+                        )}
                     </div>
                 )}
-                {selectedDay && (
+                {selectedDate && isDateAvailable && (
                     <div>
                         <label
                             htmlFor='time'
@@ -241,18 +271,21 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                             value={selectedTime}
                             onChange={e => setSelectedTime(e.target.value)}
                             required
-                            disabled={availableTimes.length === 0}
+                            disabled={isLoadingTimes || availableTimes.length === 0}
                         >
-                            <option value=''>Escolha um horário</option>
-                            {availableTimes.map(time => (
+                            <option value=''>{isLoadingTimes ? 'Carregando horários...' : 'Escolha um horário'}</option>
+                            {availableTimes.map(slot => (
                                 <option
-                                    key={time}
-                                    value={time}
+                                    key={`${slot.hora}-${slot.agenda_id}`}
+                                    value={slot.hora.slice(0, 5)}
                                 >
-                                    {time}
+                                    {slot.hora.slice(0, 5)}
                                 </option>
                             ))}
                         </select>
+                        {!isLoadingTimes && availableTimes.length === 0 && (
+                            <p className='mt-2 text-sm text-gray-500'>Não há horários disponíveis nesta data.</p>
+                        )}
                     </div>
                 )}
                 <button className='h-12 cursor-pointer rounded-md bg-color4 text-lg font-medium text-white transition-all duration-200 hover:shadow-lg hover:shadow-color4/25'>

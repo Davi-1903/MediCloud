@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import date, time
 
 from pydantic import BaseModel, ConfigDict
 
@@ -11,7 +11,8 @@ class ConsultaBase(BaseModel):
     patient_id: int
     medico_id: int
     prescricao_id: int | None = None
-    dia: Days
+    dia: Days | None = None
+    data: date | None = None
     hora: time
     temperatura: float | None = None
     pressao: float | None = None
@@ -20,8 +21,11 @@ class ConsultaBase(BaseModel):
     status: StatusType = StatusType.PENDENTE
 
 
-class ConsultaCreate(ConsultaBase):
-    agenda_id: int | None = None
+class ConsultaCreate(BaseModel):
+    medico_id: int
+    data: date
+    hora: time
+    agenda_id: int
 
 
 class ConsultaRead(ConsultaBase):
@@ -29,3 +33,8 @@ class ConsultaRead(ConsultaBase):
     agenda: AgendaRead
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ConsultaSlot(BaseModel):
+    hora: time
+    agenda_id: int
