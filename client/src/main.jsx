@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AuthenticatedProvider } from './context/authContext';
 import { ROLES } from './utils/roles';
-import ProtectedRoute from './components/ProtectedRoute'; // ajuste o caminho
+import ProtectedRoute from './components/protectedRoute'; // ajuste o caminho
 import NotFound from './pages/errors/404';
 import './globals.css';
 

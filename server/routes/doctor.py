@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager
 
 from database import get_session
 from models.doctor import Doctor, Status
@@ -40,7 +40,13 @@ def get_current_doctor(session: SessionDep, token: Annotated[str, Depends(oauth2
 
 @router.get('', response_model=Sequence[DoctorRead])
 def get_doctors(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
-    return session.scalars(select(Doctor).where(Doctor.status == Status.ACTIVE)).all()
+    stmt = (
+        select(Doctor)
+        .outerjoin(Doctor.agenda)
+        .options(contains_eager(Doctor.agenda))
+        .where(Doctor.status == Status.ACTIVE)
+    )
+    return session.scalars(stmt).unique().all()
 
 
 @router.get('/user', response_model=DoctorRead)

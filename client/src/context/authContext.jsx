@@ -36,7 +36,6 @@ export function AuthenticatedProvider({ children }) {
                 setRole(role);
                 const currentUser = { ...response };
                 delete currentUser.status;
-                console.log(currentUser)
                 setUser(currentUser);
                 setAuthenticated(true);
             } catch (error) {

@@ -33,22 +33,29 @@ def create_consulta(
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário do paciente não encontrado')
 
-    agenda = session.scalar(select(Agenda).where(Agenda.doctor_id == new_consulta.medico_id))
+    dia = Days(new_consulta.dia)
+    hora = time(*map(int, new_consulta.hora.split(':')))
+    agenda_stmt = select(Agenda).where(Agenda.doctor_id == new_consulta.medico_id, Agenda.date == dia)
+    if new_consulta.agenda_id is not None:
+        agenda_stmt = agenda_stmt.where(Agenda.id == new_consulta.agenda_id)
+    agendas = session.scalars(agenda_stmt.order_by(Agenda.start_time)).all()
+    agenda = next((item for item in agendas if item.start_time <= hora < item.end_time), None)
     if agenda is None:
-        raise HTTPException(status_code=404, detail='O médico ainda não tem agenda')
+        raise HTTPException(status_code=400, detail='O horário selecionado não está disponível')
 
     try:
         consulta = Consulta(
             patient_id=new_consulta.patient_id,
             medico_id=new_consulta.medico_id,
-            dia=Days(new_consulta.dia),
-            hora=time(*map(int, new_consulta.hora.split(':'))),
+            dia=dia,
+            hora=hora,
             prontuario=prontuario,
             agenda=agenda,
         )
         session.add(consulta)
         session.commit()
         session.refresh(consulta)
+        return consulta
 
     except IntegrityError:
         session.rollback()

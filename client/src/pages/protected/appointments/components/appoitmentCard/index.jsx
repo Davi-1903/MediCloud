@@ -12,21 +12,8 @@ export default function AppoitmentCard({ data, agenda, status }) {
     }
 
     function formatarHora(created_at) {
-        const [horas, minutos, resto] = created_at.replace('Z', '').split(':');
-        const [segundos, milissegundos] = resto.split('.');
-
-        const data = new Date();
-        data.setUTCHours(horas, minutos, segundos, milissegundos);
-        console.log(data);
-        if (!created_at || Number.isNaN(data.getTime())) return '--:--';
-
-        const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const formatador = new Intl.DateTimeFormat('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: userTimeZone,
-        });
-        return formatador.format(data);
+        const [horas, minutos, _] = created_at.replace('Z', '').split(':');
+        return `${horas}:${minutos}`;
     }
 
     function formatarData(created_at) {
