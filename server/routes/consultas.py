@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from database import get_session
@@ -146,15 +146,16 @@ def create_consulta(
 
 @router.delete('/{id}', response_model=ConsultaRead)
 def delete_consulta(session: SessionDep, id: int, user: Annotated[User, Depends(get_current_user)]):
-    consulta = session.scalar(select(Consulta).where(Consulta.id == id).where(Consulta.medico_id == user.id))
+    consulta = session.scalar(select(Consulta).where(Consulta.id == id, Consulta.patient_id == user.id))
     if consulta is None:
-        raise HTTPException(status_code=404, detail='Agenda não encontrada')
+        raise HTTPException(status_code=404, detail='Consulta não encontrada')
 
+    deleted_consulta = ConsultaRead.model_validate(consulta)
     try:
         session.delete(consulta)
         session.commit()
-        return consulta
+        return deleted_consulta
 
-    except Exception:
+    except SQLAlchemyError as error:
         session.rollback()
-        raise HTTPException(status_code=500, detail='Ocorreu um erro interno')
+        raise HTTPException(status_code=500, detail='Não foi possível apagar a consulta') from error

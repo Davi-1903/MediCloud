@@ -24,7 +24,7 @@ function getTodayDate() {
     return `${year}-${month}-${day}`;
 }
 
-export default function AppoitmentForm({ setNewAppoitment }) {
+export default function AppoitmentForm({ setNewAppoitment, onCreated }) {
     const [isClose, setClose] = useState(false);
     const [doctorsList, setDoctorsList] = useState(null);
     const [selectedDoctor, setSelectedDoctor] = useState('');
@@ -61,6 +61,13 @@ export default function AppoitmentForm({ setNewAppoitment }) {
             return;
         }
 
+        const doctorName = selectedDoctorData?.name || 'o médico selecionado';
+        const consultationType = CONSULTATION_TYPES.find(({ value }) => value === selectedType)?.label;
+        const [year, month, day] = selectedDate.split('-').map(Number);
+        const formattedDate = new Intl.DateTimeFormat('pt-BR').format(new Date(year, month - 1, day));
+        const confirmation = `Confirma o agendamento da consulta ${consultationType} com ${doctorName} para ${formattedDate} às ${selectedTime}?`;
+        if (!window.confirm(confirmation)) return;
+
         try {
             const data = await POST('/api/appoitments', {
                 medico_id: selectedDoctor,
@@ -69,6 +76,7 @@ export default function AppoitmentForm({ setNewAppoitment }) {
                 agenda_id: selectedAgenda.agenda_id,
             });
             if (data.status !== 200) throw new Error(data.detail);
+            onCreated();
             setClose(true);
         } catch (err) {
             alert(err.message);

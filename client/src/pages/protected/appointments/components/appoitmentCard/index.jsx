@@ -11,7 +11,7 @@ const WEEKDAY = [
     { value: 'sábado', label: 'Sábado' },
 ];
 
-export default function AppoitmentCard({ data, hora, agenda, status }) {
+export default function AppoitmentCard({ id, data, hora, agenda, status, onDelete, isDeleting }) {
     function getColor(status) {
         const colors = {
             confirmado: 'text-[#3F9142] bg-[#3F9142]/25',
@@ -76,7 +76,14 @@ export default function AppoitmentCard({ data, hora, agenda, status }) {
                 <span className={clsx('h-fit rounded-lg px-3 py-1 font-semibold', getColor(status))}>
                     {status[0].toUpperCase() + status.slice(1)}
                 </span>
-                <button className='grid aspect-square h-21.5 w-21.5 flex-1 cursor-pointer place-items-center rounded-xl bg-color2/15 transition-all duration-75 hover:bg-color2/25'>
+                <button
+                    type='button'
+                    aria-label='Apagar consulta'
+                    title='Apagar consulta'
+                    disabled={isDeleting}
+                    onClick={() => onDelete(id)}
+                    className='grid aspect-square h-21.5 w-21.5 flex-1 cursor-pointer place-items-center rounded-xl bg-color2/15 transition-all duration-75 hover:bg-color2/25 disabled:cursor-wait disabled:opacity-50'
+                >
                     <IconTrash
                         size={28}
                         className='stroke-color2'
