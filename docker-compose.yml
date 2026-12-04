@@ -1,0 +1,45 @@
+services:
+    client:
+        build: ./client
+        container_name: client
+        ports:
+            - '3000:80'
+        depends_on:
+            - server
+
+    server:
+        build: ./server
+        container_name: server
+        env_file: .env
+        environment:
+            - SECRET_KEY=${SECRET_KEY}
+            - ALGORITHM=${ALGORITHM}
+            - TOKEN_EXPIRE_MINUTES=${TOKEN_EXPIRE_MINUTES}
+            - DB_USER=${DB_USER}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_HOST=${DB_HOST}
+            - DB_PORT=${DB_PORT}
+            - DB_NAME=${DB_NAME}
+            - TRASH_RETENTION_DAYS=${TRASH_RETENTION_DAYS}
+            - PASSWORD_ADMIN=${PASSWORD_ADMIN}
+        depends_on:
+            database:
+                condition: service_healthy
+
+    database:
+        image: mysql:8
+        container_name: database
+        restart: always
+        environment:
+            MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+            MYSQL_DATABASE: db_medicloud
+        volumes:
+            - db_data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+volumes:
+    db_data:

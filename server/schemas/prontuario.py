@@ -1,5 +1,3 @@
-from turtle import st
-
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 from models.prontuario import SangueType, SexoType

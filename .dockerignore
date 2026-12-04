@@ -1,0 +1,23 @@
+# Diretórios de controle de versão e de configuração
+.git
+.gitignore
+.gitkeep
+.dockerignore
+
+# Variáveis de ambiente
+.env*
+
+# Editor directories and files
+.vscode
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Documentação
+docs/*
+*.md
+LICENSE
