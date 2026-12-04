@@ -3,13 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AuthenticatedProvider } from './context/authContext';
 import { ROLES } from './utils/roles';
-import ProtectedRoute from './components/ProtectedRoute'; // ajuste o caminho
+import ProtectedRoute from './components/protectedRoute'; // ajuste o caminho
 import NotFound from './pages/errors/404';
 import './globals.css';
 
 const Register = lazy(() => import('./pages/unprotected/register'));
 const Login = lazy(() => import('./pages/unprotected/login'));
-const Scheduling = lazy(() => import('./pages/protected/scheduling'));
 const DashAdmin = lazy(() => import('./pages/protected/dash'));
 const RegisterDoctor = lazy(() => import('./pages/unprotected/register_doctor'));
 const About = lazy(() => import('./pages/unprotected/about'));
@@ -17,7 +16,8 @@ const HomeDoctor = lazy(() => import('./pages/protected/doctor'));
 const Horarios = lazy(() => import('./pages/protected/time'));
 const Profile = lazy(() => import('./pages/protected/profile'));
 const HomePatient = lazy(() => import('./pages/protected/home_usuario'));
-const MedicalRecord = lazy(() => import('./pages/protected/medical_record'))
+const MedicalRecord = lazy(() => import('./pages/protected/medical_record'));
+const Appointements = lazy(() => import('./pages/protected/appointments'));
 
 const router = createBrowserRouter([
     {
@@ -57,13 +57,13 @@ const router = createBrowserRouter([
         element: <About />,
     },
     {
-        path: 'scheduling',
+        path: 'appointments',
         element: (
             <ProtectedRoute
                 isPrivate
                 allowedRoles={[ROLES.PATIENT]}
             >
-                <Scheduling />
+                <Appointements />
             </ProtectedRoute>
         ),
     },
@@ -121,7 +121,7 @@ const router = createBrowserRouter([
     },
     {
         path: 'prontuario',
-        element: <MedicalRecord />
+        element: <MedicalRecord />,
     },
     { path: '*', element: <NotFound /> },
 ]);

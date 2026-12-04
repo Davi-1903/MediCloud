@@ -6,6 +6,7 @@ import { POST } from '../../../api/user';
 import ProtectedRoute from '../../../components/protectedRoute';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../../../components/footer';
+import { HOME_BY_ROLE } from '../../../utils/roles';
 
 export default function RegisterDoctor() {
     const { login } = useAuthenticated();
@@ -45,8 +46,10 @@ export default function RegisterDoctor() {
         try {
             const data = await POST('/api/doctors/register', { name, email, password, crm, specialty, uf });
             if (data.status !== 201) throw new Error(data.detail);
-            login(data.token);
-            navigate('/scheduling');
+            const home = HOME_BY_ROLE[data.role];
+            if (!home) throw new Error('Perfil de usuário inválido');
+            await login(data);
+            navigate(home);
         } catch (err) {
             alert(err.message);
         }

@@ -54,11 +54,6 @@ def get_user_filter(user: str, session: SessionDep):
     termo = to_boolean_prefix_search(user)
     busca_nome = match(UserPoly.name, UserPoly.email, against=termo, in_boolean_mode=True)
 
-    statement = (
-        select(UserPoly)
-        .where(or_(busca_email, busca_nome))  
-        .order_by(UserPoly.birth_date)
-        .limit(20)
-    )
+    statement = select(UserPoly).where(or_(busca_email, busca_nome)).order_by(UserPoly.birth_date).limit(20)
 
     return session.scalars(statement).all()

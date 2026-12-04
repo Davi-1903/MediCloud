@@ -13,14 +13,14 @@ from . import (
 
 
 __all__ = [
-    'agenda',
-    'user',
     'administrator',
-    'doctor',
-    'patient',
-    'prontuario',
-    'prescricao',
+    'agenda',
     'consulta',
+    'doctor',
     'historico_exames',
+    'patient',
+    'prescricao',
     'prescricao_medicamento',
+    'prontuario',
+    'user',
 ]

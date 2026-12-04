@@ -1,16 +1,6 @@
 {
 	"files": [
 		{
-			"path": "client/src/pages/protected/medico/components/reminders/index.jsx",
-			"bookmarks": [
-				{
-					"line": 3,
-					"column": 0,
-					"label": "Adicionar urgência nos lembretes"
-				}
-			]
-		},
-		{
 			"path": "client/src/components/protectedRoute/index.jsx",
 			"bookmarks": [
 				{
@@ -27,11 +17,6 @@
 					"line": 15,
 					"column": 0,
 					"label": "Fazer uma landing page"
-				},
-				{
-					"line": 5,
-					"column": 1,
-					"label": ""
 				}
 			]
 		},
@@ -42,6 +27,76 @@
 					"line": 7,
 					"column": 0,
 					"label": "Botão para expandir"
+				}
+			]
+		},
+		{
+			"path": "server/routes/prontuario.py",
+			"bookmarks": [
+				{
+					"line": 21,
+					"column": 0,
+					"label": "O prontuário pode ser acessado pelo médico e pelo paciente?"
+				},
+				{
+					"line": 56,
+					"column": 0,
+					"label": "Um usuário não tem o atributo status, só médicos tem"
+				}
+			]
+		},
+		{
+			"path": "server/routes/consultas.py",
+			"bookmarks": [
+				{
+					"line": 17,
+					"column": 0,
+					"label": "Rapaz... deve estar meio errado. Mas ok"
+				},
+				{
+					"line": 24,
+					"column": 0,
+					"label": "Alterei a permissão, verificar se não vai dar BO lá na frente..."
+				},
+				{
+					"line": 38,
+					"column": 0,
+					"label": "Buscar agenda do médico e verificar os horários, se estão no intervalo correto"
+				},
+				{
+					"line": 40,
+					"column": 0,
+					"label": "Não guarda informações de agenda e hora ainda..."
+				}
+			]
+		},
+		{
+			"path": "server/routes/consulta.py",
+			"bookmarks": [
+				{
+					"line": 15,
+					"column": 0,
+					"label": "Outro arquivo, Maria??????????????????????????????????????????????"
+				}
+			]
+		},
+		{
+			"path": "client/src/pages/protected/appointments/components/appoitmentForm/index.jsx",
+			"bookmarks": [
+				{
+					"line": 85,
+					"column": 0,
+					"label": "Verificar se as informações foram realmente preenchidas"
+				},
+				{
+					"line": 115,
+					"column": 0,
+					"label": "Está criando, mas não está mostrando..."
+				},
+				{
+					"line": 118,
+					"column": 0,
+					"label": "Criar mensgens personalizadas no estilo do EduIA"
 				}
 			]
 		}

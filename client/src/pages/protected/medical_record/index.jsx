@@ -1,4 +1,4 @@
-import ProtectedRoute from '../../../components/ProtectedRoute';
+import ProtectedRoute from '../../../components/protectedRoute';
 import Filter from './filter';
 import { useAuthenticated } from '../../../context/authContext';
 import Record from './record';

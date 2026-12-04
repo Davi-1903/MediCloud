@@ -9,7 +9,7 @@ export default function Consultas({ patientId }) {
 
         async function load() {
             try {
-                const url = patientId ? `/api/consultas/${patientId}` : `/api/consultas/`;
+                const url = patientId ? `/api/appoitments/${patientId}` : `/api/appoitments/`;
                 const res = await GET(url);
                 if (ignore) return;
                 if (res.status !== 200) throw new Error(res.detail ?? `Erro: ${res.status}`);
@@ -25,6 +25,7 @@ export default function Consultas({ patientId }) {
             ignore = true;
         };
     }, [patientId]);
+
     return (
         <div className='flex h-full w-full flex-col gap-5 px-5 py-10 md:gap-5 md:px-15'>
             {consultas === null ? (

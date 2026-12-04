@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, Integer, String, Text
+from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -24,4 +24,6 @@ class Prescricao(Base):
 
     prontuario: Mapped['Prontuario'] = relationship(back_populates='prescricoes')
     consulta: Mapped['Consulta'] = relationship(back_populates='prescricao')
-    prescricao_medicamentos: Mapped[list['PrescricaoMedicamento']] = relationship(back_populates='prescricao', cascade='all, delete-orphan')
+    prescricao_medicamentos: Mapped[list['PrescricaoMedicamento']] = relationship(
+        back_populates='prescricao', cascade='all, delete-orphan'
+    )

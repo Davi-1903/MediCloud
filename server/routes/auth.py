@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from database import get_session
 from models.patient import Patient
-from models.user import User
 from models.prontuario import Prontuario
+from models.user import User
 from schemas.patient import PatientCreate
 from utils import create_access_token, create_refresh_token, decode_refresh_token
 
@@ -71,12 +71,12 @@ def register(session: SessionDep, user_input: PatientCreate, response: Response)
             password=ph.hash(user_input.password),
         )
         session.add(user)
-        session.flush()  
+        session.flush()
 
         new_prontuario = Prontuario(patient_id=user.id)
         session.add(new_prontuario)
 
-        session.commit()  
+        session.commit()
         session.refresh(user)
         session.refresh(new_prontuario)
 

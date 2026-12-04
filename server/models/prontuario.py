@@ -1,7 +1,7 @@
 import enum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum, Float, ForeignKey, Integer, Text
+from sqlalchemy import Enum, Float, ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from models.historico_exames import HistoricoExames
     from models.patient import Patient
     from models.prescricao import Prescricao
+
 
 class SexoType(str, enum.Enum):
     FEMININO = 'feminino'
@@ -43,4 +44,6 @@ class Prontuario(Base):
     patient: Mapped['Patient'] = relationship(back_populates='prontuario')
     consultas: Mapped[list['Consulta']] = relationship(back_populates='prontuario', cascade='all, delete-orphan')
     prescricoes: Mapped[list['Prescricao']] = relationship(back_populates='prontuario', cascade='all, delete-orphan')
-    historico_exames: Mapped[list['HistoricoExames']] = relationship(back_populates='prontuario', cascade='all, delete-orphan')
+    historico_exames: Mapped[list['HistoricoExames']] = relationship(
+        back_populates='prontuario', cascade='all, delete-orphan'
+    )

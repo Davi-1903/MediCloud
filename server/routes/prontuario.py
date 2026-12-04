@@ -21,20 +21,26 @@ SessionDep = Annotated[Session, Depends(get_session)]
 def get_prontuario(session: SessionDep, patient_id: int, doctor: Annotated[User, Depends(get_current_doctor)]):
     prontuario = session.scalars(select(Prontuario).where(Prontuario.patient_id == patient_id)).first()
 
+
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário ou paciente não existentes')
 
+
     return prontuario
+
 
 
 @router.get('', response_model=ProntuarioRead)
 def get_prontuario_me(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
     prontuario = session.scalars(
         select(Prontuario).options(joinedload(Prontuario.patient)).where(Prontuario.patient_id == user.id)
+        select(Prontuario).options(joinedload(Prontuario.patient)).where(Prontuario.patient_id == user.id)
     ).first()
+
 
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário não encontrado')
+
 
     return prontuario
 

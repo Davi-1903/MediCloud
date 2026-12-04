@@ -3,7 +3,7 @@ export const ROLES = { ADMIN: 'administrator', DOCTOR: 'doctor', PATIENT: 'patie
 export const HOME_BY_ROLE = {
     administrator: '/dash/admin',
     doctor: '/home/doctor',
-    patient: '/scheduling',
+    patient: '/appointments',
 };
 
 export const NAV_BY_ROLE = {
@@ -11,10 +11,10 @@ export const NAV_BY_ROLE = {
     doctor: [
         { label: 'Home', to: '/home/doctor' },
         { label: 'Horários', to: '/schedule/doctor' },
-        {label: 'Prontuários', to: '/prontuario'}
+        { label: 'Prontuários', to: '/prontuario' },
     ],
     patient: [
-        { label: 'Agendamento', to: '/scheduling' },
-        {label: 'Prontuário', to: '/prontuario'}
+        { label: 'Agendamento', to: '/appointments' },
+        { label: 'Prontuário', to: '/prontuario' },
     ],
 };
