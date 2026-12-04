@@ -11,12 +11,7 @@ class UserBase(BaseModel):
     tel: str | None = None
     cpf: str | None = None
     birth_date: date | None = None
-    street: str | None = None
-    city: str | None = None
-    state: str | None = None
-    number: int | None = None
-    cep: str | None = None
-
+    address: str | None = None
 
 class UserRead(UserBase):
     model_config = ConfigDict(from_attributes=True)

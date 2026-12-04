@@ -53,7 +53,7 @@ export default function DataPersonal({ patientId }) {
                     />
                     <Field
                         label='ENDEREÇO'
-                        value={prontuario.patient.city}
+                        value={prontuario.patient.address}
                     />
                     <Field
                         label='CPF'
