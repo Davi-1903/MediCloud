@@ -5,11 +5,11 @@ from time import sleep
 from dotenv import load_dotenv
 from fastapi import HTTPException
 from jwt import ExpiredSignatureError, InvalidTokenError, decode, encode
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.exc import OperationalError
 
 
-load_dotenv()
+load_dotenv(override=True)
 
 
 def get_env(key: str, default: str | None = None) -> str:
@@ -34,11 +34,10 @@ def create_url() -> str:
 
 
 def get_database_connection(**kwargs) -> Engine:
-    for n in range(10):
+    for _ in range(10):
         try:
             engine = create_engine(**kwargs)
-            with engine.connect() as connection:
-                connection.execute(text('SELECT 1'))
+            engine.connect().close()
             return engine
         except OperationalError:
             sleep(5)

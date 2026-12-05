@@ -44,7 +44,6 @@ Para a clínica, o sistema oferece **gestão de agendas, prontuários eletrônic
     DB_HOST=localhost
     DB_PORT=3306
     DB_NAME=db_medicloud
-    TRASH_RETENTION_DAYS=30
     PASSWORD_ADMIN=<SENHA-ADMIN>
     ```
 
