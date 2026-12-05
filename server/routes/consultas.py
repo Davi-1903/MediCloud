@@ -3,7 +3,7 @@ from datetime import date, time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -23,7 +23,15 @@ SessionDep = Annotated[Session, Depends(get_session)]
 @router.get('', response_model=Sequence[ConsultaRead])
 def get_consultas(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
     return session.scalars(
-        select(Consulta).where(Consulta.patient_id == user.id).order_by(Consulta.data, Consulta.hora)
+        select(Consulta)
+        .join(Consulta.patient)
+        .where(
+            or_(
+                Consulta.patient_id == user.id,
+                Consulta.medico_id == user.id,
+            )
+        )
+        .order_by(Consulta.data, Consulta.hora)
     ).all()
 
 

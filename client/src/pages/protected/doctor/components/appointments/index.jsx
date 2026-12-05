@@ -1,27 +1,6 @@
 import { IconCalendarWeek, IconChevronRight, IconClock } from '@tabler/icons-react';
 
-export default function Appointments() {
-    const appointments = [
-        {
-            id: 1,
-            name: 'Lucas Fernando',
-            data: '2026-09-04T11:02:28.955Z',
-            status: 'PENDENTE',
-        },
-        {
-            id: 2,
-            name: 'José Abílio',
-            data: '2026-09-04T11:02:28.955Z',
-            status: 'PENDENTE',
-        },
-        {
-            id: 3,
-            name: 'Mário Antônio',
-            data: '2026-09-04T11:02:28.955Z',
-            status: 'PENDENTE',
-        },
-    ];
-
+export default function Appointments({ appointments }) {
     function formatarHorario(raw_data) {
         const data = new Date(raw_data);
         if (!raw_data || Number.isNaN(data.getTime())) return '--:--';
@@ -57,14 +36,14 @@ export default function Appointments() {
         <section className='rounded-3xl bg-white p-8 shadow-lg'>
             <h2 className='text-2xl font-semibold'>Consultas</h2>
             <article className='mt-6 flex w-full flex-wrap gap-4'>
-                {appointments.map(appointment => (
+                {appointments?.map(appointment => (
                     <article
                         key={appointment.id}
                         className='flex basis-100 items-center gap-2 rounded-2xl border border-black/30 p-2'
                     >
                         <div className='aspect-square h-full rounded-full bg-gray-200'></div>
                         <div className='flex flex-col gap-2'>
-                            <span className='text-xl font-semibold'>{appointment.name}</span>
+                            <span className='text-xl font-semibold'>{appointment.patient.name}</span>
                             <div className='flex items-center gap-2'>
                                 <IconCalendarWeek
                                     size={21}
