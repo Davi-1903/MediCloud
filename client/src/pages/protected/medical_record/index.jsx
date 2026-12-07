@@ -16,12 +16,12 @@ export default function MedicalRecord() {
     return (
         <ProtectedRoute isPrivate={true}>
             <Header />
-            <div className='bg-color5 flex h-full pt-25 pb-10'>
-                <main className='flex h-full w-full flex-col items-center px-5 lg:px-60'>
+            <div className='flex h-full bg-color5 pt-25 pb-10'>
+                <main className='flex h-full w-full flex-col items-center px-5 py-10 lg:px-60'>
                     {isDoctor ? (
                         patient ? (
                             <>
-                                <div className='flex w-full items-center justify-between pt-5'>
+                                <div className='flex flex-col h-full w-full gap-5'>
                                     <div className='flex flex-col'>
                                         <button
                                             className='flex gap-2 text-gray-500'
@@ -38,8 +38,8 @@ export default function MedicalRecord() {
                                                 .join(' ')}
                                         </h1>
                                     </div>
+                                    <Record patientId={patient.id} />
                                 </div>
-                                <Record patientId={patient.id} />
                             </>
                         ) : (
                             <>
