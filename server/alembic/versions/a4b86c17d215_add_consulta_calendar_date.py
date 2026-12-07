@@ -18,8 +18,15 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column('consultas', sa.Column('data', sa.Date(), nullable=True))
+    op.add_column(
+        'consultas',
+        sa.Column(
+            'dia',
+            sa.Enum('DOMINGO', 'SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO', name='days'),
+            nullable=True,
+        ),
+    )
 
 
 def downgrade() -> None:
-    op.drop_column('consultas', 'data')
+    op.drop_column('consultas', 'dia')

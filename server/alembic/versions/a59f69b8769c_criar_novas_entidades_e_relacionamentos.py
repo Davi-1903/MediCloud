@@ -25,7 +25,7 @@ def upgrade() -> None:
     op.create_table('agendas',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('doctor_id', sa.Integer(), nullable=False),
-    sa.Column('date', sa.Enum('SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', name='days'), nullable=False),
+    sa.Column('date', sa.Enum('DOMINGO', 'SEGUNDA', 'TERCA', 'QUARTA', 'QUINTA', 'SEXTA', 'SABADO', name='days'), nullable=False),
     sa.Column('start_time', sa.Time(), nullable=False),
     sa.Column('end_time', sa.Time(), nullable=False),
     sa.ForeignKeyConstraint(['doctor_id'], ['doctors.id'], ),
@@ -53,7 +53,7 @@ def upgrade() -> None:
     sa.Column('hora', sa.Time(), nullable=True),
     sa.Column('temperatura', sa.Float(), nullable=True),
     sa.Column('pressao', sa.Float(), nullable=True),
-    sa.Column('diagnostico', sa.String(), nullable=True),
+    sa.Column('diagnostico', sa.Text(), nullable=True),
     sa.Column('sintomas', sa.Text(), nullable=True),
     sa.Column('status', sa.Enum('PENDENTE', 'ATENDIDO', 'CANCELADO', name='statustype'), nullable=False),
     sa.ForeignKeyConstraint(['agenda_id'], ['agendas.id'], ),
@@ -65,7 +65,7 @@ def upgrade() -> None:
     op.create_table('historico_exames',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('prontuario_id', sa.Integer(), nullable=False),
-    sa.Column('arquivo', sa.String(), nullable=True),
+    sa.Column('arquivo', sa.Text(), nullable=True),
     sa.ForeignKeyConstraint(['prontuario_id'], ['prontuarios.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
@@ -82,20 +82,20 @@ def upgrade() -> None:
     op.create_table('prescricao_medicamentos',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('prescricao_id', sa.Integer(), nullable=False),
-    sa.Column('medicamento', sa.String(), nullable=False),
-    sa.Column('via', sa.String(), nullable=False),
-    sa.Column('posologia', sa.String(), nullable=False),
-    sa.Column('duracao', sa.String(), nullable=False),
+    sa.Column('medicamento', sa.Text(), nullable=False),
+    sa.Column('via', sa.Text(), nullable=False),
+    sa.Column('posologia', sa.Text(), nullable=False),
+    sa.Column('duracao', sa.Text(), nullable=False),
     sa.ForeignKeyConstraint(['prescricao_id'], ['prescricoes.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.add_column('doctors', sa.Column('status', sa.Enum('PENDING', 'ACTIVE', 'INACTIVE', name='status'), nullable=False))
-    op.add_column('users', sa.Column('tel', sa.String(), nullable=True))
+    op.add_column('users', sa.Column('tel', sa.Text(), nullable=True))
     op.add_column('users', sa.Column('cpf', sa.String(length=11), nullable=True))
     op.add_column('users', sa.Column('birth_date', sa.Date(), nullable=True))
-    op.add_column('users', sa.Column('street', sa.String(), nullable=True))
-    op.add_column('users', sa.Column('city', sa.String(), nullable=True))
-    op.add_column('users', sa.Column('state', sa.String(), nullable=True))
+    op.add_column('users', sa.Column('street', sa.Text(), nullable=True))
+    op.add_column('users', sa.Column('city', sa.Text(), nullable=True))
+    op.add_column('users', sa.Column('state', sa.Text(), nullable=True))
     op.add_column('users', sa.Column('number', sa.Integer(), nullable=True))
     op.add_column('users', sa.Column('cep', sa.String(length=8), nullable=True))
     # ### end Alembic commands ###
