@@ -17,6 +17,6 @@ class PrescricaoMedicamento(Base):
     medicamento: Mapped[str] = mapped_column(Text, nullable=False)
     via: Mapped[str] = mapped_column(String(100), nullable=False)
     posologia: Mapped[str] = mapped_column(String(100), nullable=False)
-    duracao: Mapped[str] = mapped_column(String(100), nullable=False)
+    duracao: Mapped[int] = mapped_column(nullable=False)
 
     prescricao: Mapped['Prescricao'] = relationship(back_populates='prescricao_medicamentos')

@@ -2,11 +2,10 @@ from pydantic import BaseModel, ConfigDict
 
 
 class PrescricaoMedicamentoBase(BaseModel):
-    prescricao_id: int
-    medicamento: str | None = None
-    via: str | None = None
-    posologia: str | None = None
-    duracao: str | None = None
+    medicamento: str 
+    via: str
+    posologia: str
+    duracao: str
 
 
 class PrescricaoMedicamentoCreate(PrescricaoMedicamentoBase):
@@ -15,4 +14,5 @@ class PrescricaoMedicamentoCreate(PrescricaoMedicamentoBase):
 
 class PrescricaoMedicamentoRead(PrescricaoMedicamentoBase):
     model_config = ConfigDict(from_attributes=True)
+    prescricao_id: int
     id: int

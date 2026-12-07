@@ -1,7 +1,9 @@
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 from models.prontuario import SangueType, SexoType
-from schemas.patient import PatientRead, PatientUpdate
+from schemas.patient import PatientRead
 
 
 class ProntuarioBase(BaseModel):
@@ -27,8 +29,8 @@ class ProntuarioRead(ProntuarioBase):
 class ProntuarioUpdate(ProntuarioBase):
     name: str | None = None
     email: EmailStr | None = None
-    tel: str | None = None  
+    tel: str | None = None
+    birth_date: date | None = None
+    cpf: str | None = None
     address: str | None = None
     model_config = ConfigDict(from_attributes=True)
-
-    

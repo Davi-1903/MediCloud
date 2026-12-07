@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from database import get_session
 from models.prontuario import Prontuario
-from models.user import User
+from models.user import User, UserType
 from routes.doctor import get_current_doctor
 from routes.user import get_current_user
 from schemas.prontuario import ProntuarioRead, ProntuarioUpdate
@@ -18,16 +18,15 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get('/{patient_id}', response_model=ProntuarioRead)
-def get_prontuario(session: SessionDep, patient_id: int, doctor: Annotated[User, Depends(get_current_doctor)]):
+def get_prontuario(session: SessionDep, patient_id: int, user: Annotated[User, Depends(get_current_user)]):
+    if user.type != UserType.DOCTOR:
+        raise HTTPException(status_code=403, detail='Você não tem permissão para acessar esses dados.')
+
     prontuario = session.scalars(select(Prontuario).where(Prontuario.patient_id == patient_id)).first()
-
-
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário ou paciente não existentes')
 
-
     return prontuario
-
 
 
 @router.get('', response_model=ProntuarioRead)
@@ -36,15 +35,13 @@ def get_prontuario_me(session: SessionDep, user: Annotated[User, Depends(get_cur
         select(Prontuario).options(joinedload(Prontuario.patient)).where(Prontuario.patient_id == user.id)
     ).first()
 
-
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário não encontrado')
-
 
     return prontuario
 
 
-@router.post('', response_model=ProntuarioRead)
+@router.patch('', response_model=ProntuarioRead)
 def update_prontuario(
     session: SessionDep, new_prontuario: ProntuarioUpdate, user: Annotated[User, Depends(get_current_user)]
 ):
@@ -58,7 +55,7 @@ def update_prontuario(
     dados = new_prontuario.model_dump(exclude_unset=True)
 
     for campo, valor in dados.items():
-        if campo in ['name', 'address', 'tel', 'email']:
+        if campo in ['name', 'address', 'cpf', 'birth_date', 'tel', 'email']:
             setattr(prontuario.patient, campo, valor)
         else:
             setattr(prontuario, campo, valor)

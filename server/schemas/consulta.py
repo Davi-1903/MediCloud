@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict
 from models.agenda import Days
 from models.consulta import StatusType
 from schemas.agenda import AgendaRead
+from schemas.doctor import DoctorRead
 from schemas.patient import PatientRead
 
 
@@ -33,6 +34,7 @@ class ConsultaRead(ConsultaBase):
     id: int
     patient: PatientRead
     agenda: AgendaRead
+    doctor: DoctorRead
 
     model_config = ConfigDict(from_attributes=True)
 

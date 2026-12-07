@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
 from schemas.consulta import ConsultaRead
-from schemas.prescricao_medicamento import PrescricaoMedicamentoRead
+from schemas.prescricao_medicamento import PrescricaoMedicamentoCreate, PrescricaoMedicamentoRead
 
 
 class PrescricaoBase(BaseModel):
@@ -13,8 +13,8 @@ class PrescricaoBase(BaseModel):
 
 
 class PrescricaoCreate(PrescricaoBase):
-    pass
-
+    medicamentos: list[PrescricaoMedicamentoCreate] = []
+    
 
 class PrescricaoRead(PrescricaoBase):
     model_config = ConfigDict(from_attributes=True)

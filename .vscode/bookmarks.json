@@ -24,14 +24,14 @@
 			"path": "server/routes/prontuario.py",
 			"bookmarks": [
 				{
-					"line": 21,
-					"column": 0,
-					"label": "O prontuário pode ser acessado pelo médico e pelo paciente?"
-				},
-				{
-					"line": 55,
+					"line": 52,
 					"column": 0,
 					"label": "Um usuário não tem o atributo status, só médicos tem"
+				},
+				{
+					"line": 24,
+					"column": 1,
+					"label": ""
 				}
 			]
 		},

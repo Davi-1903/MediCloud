@@ -168,7 +168,7 @@ export default function RegisterDoctor() {
                                         type=''
                                         name='especialidade'
                                         id='especialidade'
-                                        placeholder='Selecione a UF'
+                                        placeholder='Digite a especialidade...'
                                         className='h-11 w-full rounded-lg border border-color2 bg-color3 px-4 outline-none'
                                         onChange={e => setSpecialty(e.target.value)}
                                         required
