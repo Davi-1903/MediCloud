@@ -11,7 +11,7 @@ from database import get_session
 from models.agenda import Agenda, Days, HorarioType
 from models.consulta import Consulta, StatusType
 from models.prontuario import Prontuario
-from models.user import User
+from models.user import User, UserType
 from routes.user import get_current_user
 from schemas.consulta import ConsultaCreate, ConsultaRead, ConsultaSlot
 
@@ -21,7 +21,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @router.get('', response_model=Sequence[ConsultaRead])
-def get_consultas(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
+def get_consultas_me(session: SessionDep, user: Annotated[User, Depends(get_current_user)]):
     return session.scalars(
         select(Consulta)
         .join(Consulta.patient)
@@ -82,6 +82,24 @@ def get_available_slots(
     return slots
 
 
+@router.get('/{patient_id}', response_model=Sequence[ConsultaRead])
+def get_consultas(session: SessionDep, patient_id, user: Annotated[User, Depends(get_current_user)]):
+    if user.type == UserType.DOCTOR:
+        consultas = session.scalars(
+            select(Consulta)
+            .join(Consulta.patient)
+            .where(
+                Consulta.patient_id == patient_id,
+                Consulta.medico_id == user.id,
+            )
+            .order_by(Consulta.data, Consulta.hora)
+        ).all()
+
+        return consultas
+
+    raise HTTPException(status_code=500, detail='Você não tem permissão para visualizar as consultas')
+
+
 @router.post('')
 def create_consulta(
     session: SessionDep, new_consulta: ConsultaCreate, user: Annotated[User, Depends(get_current_user)]
@@ -89,6 +107,23 @@ def create_consulta(
     prontuario = session.scalar(select(Prontuario).where(Prontuario.patient_id == user.id))
     if prontuario is None:
         raise HTTPException(status_code=404, detail='Prontuário do paciente não encontrado')
+
+    PATIENT_REQUIRED = ['cpf', 'tel', 'address', 'birth_date']
+
+    PRONTUARIO_REQUIRED = ['peso', 'altura', 'sexo']
+
+    faltando = [c for c in PATIENT_REQUIRED if not getattr(prontuario.patient, c)]
+    faltando += [c for c in PRONTUARIO_REQUIRED if not getattr(prontuario, c)]
+
+    if faltando:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                'code': 'INCOMPLETE_REGISTRATION',
+                'message': 'Dados cadastrais incompletos. Complete seu prontuário.',
+                'fields': faltando,
+            },
+        )
 
     appointment_date: date = new_consulta.data
     if appointment_date < date.today():

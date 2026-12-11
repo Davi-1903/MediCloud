@@ -5,6 +5,7 @@ import Record from './record';
 import Header from '../../../components/header';
 import { useState } from 'react';
 import { IconArrowLeft } from '@tabler/icons-react';
+import Footer from '../../../components/footer';
 
 export default function MedicalRecord() {
     const { role, isLoading } = useAuthenticated();
@@ -16,12 +17,12 @@ export default function MedicalRecord() {
     return (
         <ProtectedRoute isPrivate={true}>
             <Header />
-            <div className='flex h-full bg-color5 pt-25 pb-10'>
-                <main className='flex h-full w-full flex-col items-center px-5 py-10 lg:px-60'>
+            <div className='flex h-full flex-col bg-color5 pt-25 pb-10'>
+                <main className='flex flex-1 w-full flex-col items-center px-5 py-10 lg:px-60'>
                     {isDoctor ? (
                         patient ? (
                             <>
-                                <div className='flex flex-col h-full w-full gap-5'>
+                                <div className='flex h-full w-full flex-col gap-5'>
                                     <div className='flex flex-col'>
                                         <button
                                             className='flex gap-2 text-gray-500'
@@ -50,6 +51,7 @@ export default function MedicalRecord() {
                         <Record />
                     )}
                 </main>
+                <Footer />
             </div>
         </ProtectedRoute>
     );
