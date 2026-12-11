@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { GET, POST } from '../../../../../api/user';
 import clsx from 'clsx';
-
+import { useNavigate } from 'react-router-dom';
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const WEEKDAY_LABELS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+const WEEKDAY_LABELS = [
+    'Domingo',
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado',
+];
 
 const CONSULTATION_TYPES = [
     { value: 'online', label: 'Online' },
@@ -26,6 +34,7 @@ function getTodayDate() {
 
 export default function AppoitmentForm({ setNewAppoitment, onCreated }) {
     const [isClose, setClose] = useState(false);
+    const navigate = useNavigate();
     const [doctorsList, setDoctorsList] = useState(null);
     const [selectedDoctor, setSelectedDoctor] = useState('');
     const [selectedType, setSelectedType] = useState('');
@@ -75,7 +84,14 @@ export default function AppoitmentForm({ setNewAppoitment, onCreated }) {
                 hora: selectedTime,
                 agenda_id: selectedAgenda.agenda_id,
             });
-            if (data.status !== 200) throw new Error(data.detail);
+            if (data.status !== 200) {
+                if (data.detail?.code === 'INCOMPLETE_REGISTRATION') {
+                    alert(data.detail?.message);
+                    navigate('/prontuario', { state: { completeRegistration: true } });
+                    return;
+                }
+                throw new Error(typeof data.detail === 'string' ? data.detail : 'Não foi possível agendar');
+            }
             onCreated();
             setClose(true);
         } catch (err) {
@@ -253,9 +269,7 @@ export default function AppoitmentForm({ setNewAppoitment, onCreated }) {
                         {availableWeekdays.length > 0 && (
                             <p className='mt-2 text-sm text-gray-500'>
                                 Dias de atendimento:{' '}
-                                {availableWeekdays
-                                    .map(day => WEEKDAY_LABELS[WEEKDAYS.indexOf(day)])
-                                    .join(', ')}
+                                {availableWeekdays.map(day => WEEKDAY_LABELS[WEEKDAYS.indexOf(day)]).join(', ')}
                             </p>
                         )}
                         {selectedDate && !isDateAvailable && (
