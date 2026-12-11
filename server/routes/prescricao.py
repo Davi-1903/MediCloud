@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from database import get_session
-from models.consulta import Consulta
+from models.consulta import Consulta, StatusType
 from models.prescricao import Prescricao
 from models.prescricao_medicamento import PrescricaoMedicamento
 from models.prontuario import Prontuario
@@ -27,7 +27,7 @@ def get_prescricoes(session: SessionDep, patient_id: int, user: Annotated[User, 
         select(Prescricao)
         .join(Prescricao.prontuario)
         .join(Prescricao.consulta)
-        .where(Prontuario.patient_id == patient_id and Consulta.patient_id == patient_id)
+        .where(Prontuario.patient_id == patient_id, Consulta.patient_id == patient_id)
     ).all()
 
     if not prescricoes:
@@ -52,8 +52,10 @@ def get_prescricoes_me(session: SessionDep, user: Annotated[User, Depends(get_cu
 def create_prescricao(
     session: SessionDep, prescricao: PrescricaoCreate, doctor: Annotated[User, Depends(get_current_user)]
 ):
-    consulta = session.get(Consulta, prescricao.consulta_id)
+    if doctor.type != UserType.DOCTOR:
+        raise HTTPException(status_code=403, detail='Apenas médicos podem criar prescrições.')
 
+    consulta = session.get(Consulta, prescricao.consulta_id)
     if not consulta:
         raise HTTPException(status_code=404, detail='Consulta não encontrada')
 
@@ -62,6 +64,10 @@ def create_prescricao(
 
     if consulta.status != 'atendido':
         raise HTTPException(status_code=400, detail='Não é possível criar a prescrição')
+
+    prontuario = session.get(Prontuario, prescricao.prontuario_id)
+    if not prontuario or prontuario.patient_id != consulta.patient_id:
+        raise HTTPException(status_code=400, detail='Prontuário não corresponde ao paciente da consulta')
 
     prescricao_exists = session.scalar(select(Prescricao).where(Prescricao.consulta_id == consulta.id))
     if prescricao_exists:

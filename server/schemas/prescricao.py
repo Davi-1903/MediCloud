@@ -9,7 +9,7 @@ class PrescricaoBase(BaseModel):
     consulta_id: int
     observacoes: str | None = None
     exames: str | None = None
-    atestado: str | None = None
+    atestado: int | None = None
 
 
 class PrescricaoCreate(PrescricaoBase):

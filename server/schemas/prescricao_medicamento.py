@@ -5,7 +5,7 @@ class PrescricaoMedicamentoBase(BaseModel):
     medicamento: str 
     via: str
     posologia: str
-    duracao: str
+    duracao: int
 
 
 class PrescricaoMedicamentoCreate(PrescricaoMedicamentoBase):
