@@ -20,7 +20,7 @@ class Prescricao(Base):
     consulta_id: Mapped[int] = mapped_column(ForeignKey('consultas.id'))
     observacoes: Mapped[str | None] = mapped_column(Text)
     exames: Mapped[str | None] = mapped_column(Text)
-    atestado: Mapped[str | None] = mapped_column(Text)
+    atestado: Mapped[int | None] = mapped_column(Text)
 
     prontuario: Mapped['Prontuario'] = relationship(back_populates='prescricoes')
     consulta: Mapped['Consulta'] = relationship(back_populates='prescricao')
